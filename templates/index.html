@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netcup 监控面板</title>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <link href="{{ url_for('static', filename='css/style.css') }}?v={{ cache_buster }}" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="flex items-center justify-between page-header-wrap">
+                <div>
+                    <h1>Netcup 监控面板</h1>
+                    <p>监控、白名单、傻瓜式配置中心</p>
+                </div>
+                <div class="flex gap-2 header-actions">
+                    <button id="tab-monitor-btn" class="btn btn-primary btn-sm">监控面板</button>
+                    <button id="tab-config-btn" class="btn btn-outline btn-sm">配置中心</button>
+                    <button id="logout-btn" class="btn btn-ghost btn-sm">
+                        <i data-lucide="log-out" style="width: 1rem; height: 1rem;"></i>
+                        退出
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <section id="monitor-panel">
+            <div class="stats-grid">
+                <div class="stats-card">
+                    <div class="stats-header">
+                        <span class="stats-title">服务器总数</span>
+                        <i data-lucide="server" class="stats-icon"></i>
+                    </div>
+                    <div class="stats-value" id="total-servers">0</div>
+                    <p class="stats-description">当前监控的服务器数量</p>
+                </div>
+                <div class="stats-card">
+                    <div class="stats-header">
+                        <span class="stats-title">正常运行</span>
+                        <i data-lucide="check-circle" class="stats-icon"></i>
+                    </div>
+                    <div class="stats-value" id="normal-servers">0</div>
+                    <p class="stats-description">流量状态正常的服务器</p>
+                </div>
+                <div class="stats-card">
+                    <div class="stats-header">
+                        <span class="stats-title">流量限速</span>
+                        <i data-lucide="alert-triangle" class="stats-icon"></i>
+                    </div>
+                    <div class="stats-value" id="throttled-servers">0</div>
+                    <p class="stats-description">当前被限速的服务器</p>
+                </div>
+            </div>
+
+            <div class="card mb-6">
+                <div class="card-header flex items-center justify-between panel-toolbar">
+                    <div>
+                        <h3 class="font-semibold">服务器列表</h3>
+                        <p class="text-sm text-muted-foreground">实时监控所有服务器状态</p>
+                    </div>
+                    <div class="flex gap-2 header-actions">
+                        <button id="ip-toggle-btn" class="btn btn-outline btn-sm">隐藏IP</button>
+                        <button id="refresh-btn" class="btn btn-primary btn-sm">刷新</button>
+                        <button id="clear-whitelist-btn" class="btn btn-destructive btn-sm">清空白名单</button>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>IP地址</th>
+                                    <th>账户</th>
+                                    <th>服务器状态</th>
+                                    <th>流量状态</th>
+                                    <th>qBittorrent</th>
+                                    <th>白名单</th>
+                                    <th>运行时间</th>
+                                    <th>当月流量</th>
+                                    <th>当月上传</th>
+                                    <th>当月下载</th>
+                                    <th>上次限速时长</th>
+                                    <th>最后更新</th>
+                                </tr>
+                            </thead>
+                            <tbody id="servers-table-body">
+                                <tr>
+                                    <td colspan="12" class="text-center">正在加载服务器数据...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="font-semibold">白名单管理</h3>
+                    <p class="text-sm text-muted-foreground">支持手动加入、手动退出，不只是在服务器表里点一下</p>
+                </div>
+                <div class="card-content">
+                    <div class="config-grid">
+                        <div class="form-group span-2">
+                            <label class="form-label">手动加入白名单 IP</label>
+                            <div class="inline-form">
+                                <input id="manual-whitelist-ip" class="form-control" placeholder="例如：1.2.3.4" />
+                                <button id="manual-whitelist-add-btn" class="btn btn-primary btn-sm">加入白名单</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <h4 class="font-semibold">当前白名单</h4>
+                        </div>
+                        <div class="card-content">
+                            <div id="whitelist-list" class="whitelist-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="config-panel" class="hidden">
+            <div class="card mb-6">
+                <div class="card-header flex items-center justify-between panel-toolbar">
+                    <div>
+                        <h3 class="font-semibold">配置中心</h3>
+                        <p class="text-sm text-muted-foreground">表单式配置，不再直接对着 JSON 发愁</p>
+                    </div>
+                    <div class="flex gap-2 header-actions">
+                        <button id="load-config-btn" class="btn btn-outline btn-sm">重新读取</button>
+                        <button id="save-config-btn" class="btn btn-primary btn-sm">保存配置</button>
+                        <button id="reload-config-btn" class="btn btn-destructive btn-sm">保存并重启副本</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-6">
+                <div class="card-header"><h3 class="font-semibold">基础设置</h3></div>
+                <div class="card-content">
+                    <div class="config-grid">
+                        <div class="form-group">
+                            <label class="form-label">监控间隔（秒）</label>
+                            <input id="monitoring-update-interval" type="number" class="form-control" />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">重试间隔（秒）</label>
+                            <input id="monitoring-retry-interval" type="number" class="form-control" />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">日志级别</label>
+                            <select id="monitoring-log-level" class="form-control">
+                                <option value="INFO">INFO</option>
+                                <option value="DEBUG">DEBUG</option>
+                                <option value="WARNING">WARNING</option>
+                                <option value="ERROR">ERROR</option>
+                            </select>
+                        </div>
+                        <div class="form-group checkbox-group">
+                            <label class="form-label">自动控制下载器</label>
+                            <input id="monitoring-auto-control" type="checkbox" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-6">
+                <div class="card-header"><h3 class="font-semibold">代理设置</h3></div>
+                <div class="card-content">
+                    <div class="config-grid">
+                        <div class="form-group checkbox-group">
+                            <label class="form-label">启用代理</label>
+                            <input id="proxy-enabled" type="checkbox" />
+                        </div>
+                        <div class="form-group span-2">
+                            <label class="form-label">代理地址</label>
+                            <input id="proxy-address" class="form-control" placeholder="http://127.0.0.1:7890" />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">代理账号</label>
+                            <input id="proxy-username" class="form-control" />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">代理密码</label>
+                            <input id="proxy-password" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-6">
+                <div class="card-header flex items-center justify-between panel-toolbar">
+                    <div>
+                        <h3 class="font-semibold">账户与服务器</h3>
+                        <p class="text-sm text-muted-foreground">可新增、删除账户；每个账户可新增、删除服务器</p>
+                    </div>
+                    <button id="add-account-btn" class="btn btn-primary btn-sm">新增账户</button>
+                </div>
+                <div class="card-content">
+                    <div id="accounts-container"></div>
+                </div>
+            </div>
+
+            <div class="card mb-6">
+                <div class="card-header"><h3 class="font-semibold">通知设置</h3></div>
+                <div class="card-content">
+                    <div class="config-grid">
+                        <div class="form-group checkbox-group">
+                            <label class="form-label">启用 Telegram 通知</label>
+                            <input id="telegram-enabled" type="checkbox" />
+                        </div>
+                        <div class="form-group span-2">
+                            <label class="form-label">Telegram Bot Token</label>
+                            <input id="telegram-bot-token" class="form-control" />
+                        </div>
+                        <div class="form-group span-2">
+                            <label class="form-label">Telegram Chat ID</label>
+                            <input id="telegram-chat-id" class="form-control" />
+                        </div>
+                        <div class="form-group checkbox-group">
+                            <label class="form-label">启用 IYUU 通知</label>
+                            <input id="iyuu-enabled" type="checkbox" />
+                        </div>
+                        <div class="form-group span-2">
+                            <label class="form-label">IYUU Token</label>
+                            <input id="iyuu-token" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-6">
+                <div class="card-header"><h3 class="font-semibold">Web 登录设置</h3></div>
+                <div class="card-content">
+                    <div class="config-grid">
+                        <div class="form-group">
+                            <label class="form-label">用户名</label>
+                            <input id="web-username" class="form-control" />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">密码</label>
+                            <input id="web-password" class="form-control" />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">端口</label>
+                            <input id="web-port" type="number" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div id="alert-container" class="mt-4"></div>
+    </div>
+
+    <div id="confirmModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="confirm-title">确认操作</h3>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-message">确定要执行此操作吗？</p>
+            </div>
+            <div class="modal-footer">
+                <button id="cancel-action" class="btn btn-outline btn-sm">取消</button>
+                <button id="confirm-action" class="btn btn-destructive btn-sm">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}?v={{ timestamp }}"></script>
+    <script>
+        lucide.createIcons();
+        const monitor = new NetcupMonitor();
+        monitor.init();
+    </script>
+</body>
+</html>

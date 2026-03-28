@@ -1,0 +1,158 @@
+{
+  "monitoring": {
+    "update_interval": 300,
+    "retry_interval": 60,
+    "log_level": "INFO",
+    "auto_control": false
+  },
+  "accounts": [
+    {
+      "name": "G",
+      "api_credentials": {
+        "loginname": "328129",
+        "password": "Moshougao1chao3@"
+      },
+      "servers": [
+        {
+          "ip": "159.195.53.222",
+          "ssh_port": 22,
+          "ssh_username": "root",
+          "ssh_password": "960924",
+          "control_type": "systemd",
+          "control_target": "qbittorrent-nox@nc17.service",
+          "path_mapping": {},
+          "qb_url": "http://159.195.53.222:8080",
+          "qb_username": "nc17",
+          "qb_password": "960924",
+          "excluded_categories": []
+        }
+      ]
+    },
+    {
+      "name": "G2",
+      "api_credentials": {
+        "loginname": "334192",
+        "password": "MpAiHL41UW"
+      },
+      "servers": [
+        {
+          "ip": "152.53.228.73",
+          "ssh_port": 22,
+          "ssh_username": "root",
+          "ssh_password": "960924",
+          "control_type": "systemd",
+          "control_target": "qbittorrent-nox@nc17.service",
+          "path_mapping": {},
+          "qb_url": "http://152.53.228.73:8080",
+          "qb_username": "nc17",
+          "qb_password": "960924",
+          "excluded_categories": []
+        }
+      ]
+    },
+    {
+      "name": "VPS3",
+      "api_credentials": {
+        "loginname": "334363",
+        "password": "h0DGf8jL1y"
+      },
+      "servers": [
+        {
+          "ip": "159.195.66.84",
+          "ssh_port": 22,
+          "ssh_username": "root",
+          "ssh_password": "960924",
+          "control_type": "systemd",
+          "control_target": "qbittorrent-nox@nc17.service",
+          "path_mapping": {},
+          "qb_url": "http://159.195.66.84:8080",
+          "qb_username": "nc17",
+          "qb_password": "960924",
+          "excluded_categories": []
+        }
+      ]
+    },
+    {
+      "name": "VPS4",
+      "api_credentials": {
+        "loginname": "334294",
+        "password": "960924"
+      },
+      "servers": [
+        {
+          "ip": "159.195.64.225",
+          "ssh_port": 22,
+          "ssh_username": "root",
+          "ssh_password": "960924",
+          "control_type": "systemd",
+          "control_target": "qbittorrent-nox@nc17.service",
+          "path_mapping": {},
+          "qb_url": "http://159.195.64.225:8080",
+          "qb_username": "nc17",
+          "qb_password": "960924",
+          "excluded_categories": []
+        }
+      ]
+    },
+    {
+      "name": "VPS5",
+      "api_credentials": {
+        "loginname": "335029",
+        "password": "HEI2x2g2ls"
+      },
+      "servers": [
+        {
+          "ip": "159.195.69.145",
+          "ssh_port": 22,
+          "ssh_username": "root",
+          "ssh_password": "960924",
+          "control_type": "systemd",
+          "control_target": "qbittorrent-nox@nc17.service",
+          "path_mapping": {},
+          "qb_url": "http://159.195.69.145:8080",
+          "qb_username": "nc17",
+          "qb_password": "960924",
+          "excluded_categories": []
+        }
+      ]
+    },
+    {
+      "name": "VPS6",
+      "api_credentials": {
+        "loginname": "335030",
+        "password": "YzQqrBW7hA"
+      },
+      "servers": [
+        {
+          "ip": "159.195.71.240",
+          "ssh_port": 22,
+          "ssh_username": "root",
+          "ssh_password": "960924",
+          "control_type": "systemd",
+          "control_target": "qbittorrent-nox@nc17.service",
+          "path_mapping": {},
+          "qb_url": "http://159.195.71.240:8080",
+          "qb_username": "nc17",
+          "qb_password": "960924",
+          "excluded_categories": []
+        }
+      ]
+    }
+  ],
+  "notifications": {
+    "telegram": {
+      "enabled": true,
+      "bot_token": "8492118409:AAGzqcS-iydGcw7x49bGEfIItl4o4vi7kFM",
+      "chat_id": "8499032032"
+    },
+    "iyuu": {
+      "enabled": false,
+      "token": ""
+    }
+  },
+  "web": {
+    "username": "nc17",
+    "password": "960924",
+    "port": 4959
+  }
+}

@@ -1,0 +1,19 @@
+services:
+  nc-traffic-monitor-webedit:
+    build:
+      context: ../custom_app
+    container_name: nc-traffic-monitor-webedit
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
+      - PYTHONUNBUFFERED=1
+      - NC_RELOAD_CONTAINER_NAME=nc-traffic-monitor-webedit
+    ports:
+      - "4959:4959"
+    volumes:
+      - ./config.json:/app/config.json
+      - ./data:/app/data
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /etc/localtime:/etc/localtime:ro
+    working_dir: /app
+    command: ["python", "main.py"]
